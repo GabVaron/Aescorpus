@@ -33,6 +33,24 @@
     text-align: center;
   }
 
+  .lang {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: -2rem 0 1.5rem;
+  }
+
+  .lang a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.72rem;
+    color: #aaaaaa;
+    text-decoration: none;
+  }
+
+  .lang a[aria-current] { color: #ffffff; text-decoration: underline; }
+
   .hero-eyebrow {
     font-size: 0.62rem;
     letter-spacing: 0.25em;
@@ -392,6 +410,10 @@
 <body>
 
 <section class="hero">
+  <nav class="lang" aria-label="Language / Idioma">
+    <a href="?" lang="en">English</a>
+    <a href="?lang=es" lang="es">Español</a>
+  </nav>
   <div class="hero-eyebrow" id="hero-eyebrow">Product Traceability</div>
   <h1 class="hero-title">AESCORPUS:<br><em>Adaptogens from<br>the Tropics</em></h1>
   <div id="landing" hidden>
@@ -439,10 +461,33 @@
       meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       fecha: (d, m, a) => `${m} ${d}, ${a}`,
     },
+    es: {
+      pageTitle: 'AESCORPUS | Rastrea tu lote',
+      eyebrow: 'Trazabilidad del producto',
+      landing: 'Escanea el código de tu producto para ver el registro de su lote.',
+      loading: 'Cargando el registro del lote…',
+      notFound: 'Lote no encontrado',
+      failed: 'No pudimos cargar este lote',
+      failedHelp: 'Revisa tu conexión y prueba otra vez.',
+      retry: 'Reintentar',
+      lotInfo: 'Información del lote',
+      timeline: 'Línea de tiempo',
+      ingredients: 'Origen de los ingredientes',
+      name: 'Nombre', product: 'Producto', brand: 'Marca', netWeight: 'Peso neto',
+      packDate: 'Fecha de empaque', bestBy: 'Consumir preferentemente antes de', origin: 'Origen', packedIn: 'Empacado en',
+      lot: 'Lote', farm: 'Finca', municipality: 'Municipio', sown: 'Sembrado', harvested: 'Cosechado',
+      source: 'Procedencia', purchased: 'Comprado', website: 'Sitio web',
+      hitos: {
+        siembra: 'Sembrado', movimiento: 'Movimiento', aplicacion: 'Aplicación', cosecha: 'Cosechado',
+        recibo: 'Recibido', procesado: 'Procesado', empaque: 'Empaque', despacho: 'Despacho',
+      },
+      meses: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+      fecha: (d, m, a) => `${d} ${m} ${a}`,
+    },
   };
 
   const params = new URLSearchParams(window.location.search);
-  const idioma = 'en';
+  const idioma = params.get('lang') === 'es' ? 'es' : 'en';
   const T = TEXTOS[idioma];
   const contenido = document.getElementById('contenido');
 
@@ -469,6 +514,30 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
     if (!m || !T.meses[m[2] - 1]) return iso || '';
     return T.fecha(Number(m[3]), T.meses[m[2] - 1], m[1]);
+  }
+
+  // Planifinca escribe el detalle en español. En inglés se traducen solo sus frases
+  // automáticas, con las mismas reglas y el mismo orden que trDetalle en Planifinca
+  // (app/t/[codigo]/page.tsx). El texto libre queda como lo escribió la finca.
+  const REGLAS_DETALLE = [
+    [/ — siembra/gi, ' — sowing'],
+    [/Trasplante a campo/gi, 'Transplanted to field'],
+    [/Traspaso ·/gi, 'Transfer ·'],
+    [/Cosecha ·/gi, 'Harvest ·'],
+    [/Procesado ·/gi, 'Processed ·'],
+    [/Empacado ·/gi, 'Packed ·'],
+    [/Despachado ·/gi, 'Shipped ·'],
+    [/ recibido/gi, ' received'],
+    [/· lote /gi, '· lot '],
+    [/unidades/gi, 'units'], [/unidad/gi, 'unit'],
+    [/plantas/gi, 'plants'], [/planta/gi, 'plant'],
+    [/Paso a tiesto/gi, 'Moved to pot'],
+    [/ a tiesto/gi, ' to pot'],
+  ];
+
+  function detalle(texto) {
+    if (!texto || idioma === 'es') return texto || '';
+    return REGLAS_DETALLE.reduce((t, [regla, ingles]) => t.replace(regla, ingles), String(texto));
   }
 
   function conPuertoRico(municipio) {
@@ -567,7 +636,7 @@
       item.append(crear('div', 'timeline-dot'));
       if (h.fecha) item.append(crear('div', 'timeline-step', fecha(h.fecha)));
       item.append(crear('div', 'timeline-name', nombre));
-      if (h.detalle) item.append(crear('div', 'timeline-detail', h.detalle));
+      if (h.detalle) item.append(crear('div', 'timeline-detail', detalle(h.detalle)));
       if (lugar) item.append(crear('div', 'timeline-detail', lugar));
       linea.append(item);
     });
@@ -666,7 +735,21 @@
     }
   }
 
+  // Cambia solo ?lang y deja el resto de la dirección, así no se pierde el código.
+  function enlacesDeIdioma() {
+    document.querySelectorAll('.lang a').forEach(a => {
+      const p = new URLSearchParams(params);
+      if (a.lang === 'es') p.set('lang', 'es');
+      else p.delete('lang');
+      const q = p.toString();
+      a.href = window.location.pathname + (q ? `?${q}` : '');
+      if (a.lang === idioma) a.setAttribute('aria-current', 'true');
+    });
+  }
+
   function iniciar() {
+    document.documentElement.lang = idioma;
+    enlacesDeIdioma();
     document.title = T.pageTitle;
     document.getElementById('hero-eyebrow').textContent = T.eyebrow;
     document.getElementById('footer-year').textContent = new Date().getFullYear();
