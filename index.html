@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AESCORPUS — Trace Your Lot</title>
+<title>AESCORPUS | Trace Your Lot</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap');
 
@@ -124,15 +124,7 @@
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0.1em;
-  }
-
-  .lot-status {
-    font-size: 0.62rem;
-    background: rgba(255,255,255,0.15);
-    padding: 0.2rem 0.6rem;
-    border-radius: 2px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .lot-grid {
@@ -149,6 +141,8 @@
 
   .lot-field:nth-child(even) { border-right: none; }
   .lot-field:nth-last-child(-n+2) { border-bottom: none; }
+  .lot-field:nth-last-child(2):nth-child(even) { border-bottom: 1px solid var(--border); }
+  .lot-field:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: none; }
 
   .lot-field-label {
     font-size: 0.6rem;
@@ -167,14 +161,46 @@
 
   .lot-field-value.highlight { font-weight: 700; }
 
-  .lot-field.operator {
-    grid-column: 1 / -1;
-    text-align: center;
-    border-right: none;
-    border-bottom: none;
+  .lot-logo {
+    display: block;
+    max-width: 120px;
+    max-height: 72px;
+    margin: 0 auto 1.25rem;
   }
 
-  .magma-only { display: none; }
+  .lot-description {
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .message { text-align: center; }
+
+  .message-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    margin-bottom: 0.75rem;
+  }
+
+  .message-text {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .retry {
+    font: inherit;
+    font-size: 0.82rem;
+    min-height: 44px;
+    margin-top: 1.25rem;
+    padding: 0 1.5rem;
+    background: var(--accent);
+    color: #ffffff;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
 
   .journey-section {
     max-width: 540px;
@@ -272,14 +298,6 @@
 
   .origin-headline em { font-style: italic; color: #cccccc; }
 
-  .origin-body {
-    font-size: 0.78rem;
-    color: #999999;
-    line-height: 1.8;
-    margin-bottom: 1.5rem;
-    max-width: 460px;
-  }
-
   .origin-meta {
     display: flex;
     gap: 1.5rem;
@@ -306,33 +324,27 @@
     font-weight: 500;
   }
 
-  .map-container {
-    border-radius: 4px;
-    overflow: hidden;
-    border: 1px solid #333333;
-    position: relative;
+  .origin-lot + .origin-lot {
+    border-top: 1px solid #333333;
+    padding-top: 1.75rem;
   }
 
-  .map-container iframe {
-    display: block;
-    width: 100%;
-    height: 280px;
-    border: 0;
-    filter: grayscale(100%);
+  .origin-lot:last-child .origin-meta { margin-bottom: 0; }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.5rem;
   }
 
-  .map-pin-label {
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
-    padding: 1rem 1rem 0.75rem;
-    pointer-events: none;
-  }
-
-  .map-pin-label span {
-    font-size: 0.72rem;
-    color: #ffffff;
-    letter-spacing: 0.1em;
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.78rem;
+    color: var(--accent);
   }
 
   .footer {
@@ -380,239 +392,295 @@
 <body>
 
 <section class="hero">
-  <div class="hero-eyebrow">Product Traceability</div>
+  <div class="hero-eyebrow" id="hero-eyebrow">Product Traceability</div>
   <h1 class="hero-title">AESCORPUS:<br><em>Adaptogens from<br>the Tropics</em></h1>
-  <div class="hero-divider"></div>
-  <p class="hero-sub">Every lot has a story. From the soil of Lares, Puerto Rico — to your hands.</p>
+  <div id="landing" hidden>
+    <div class="hero-divider"></div>
+    <p class="hero-sub" id="landing-text"></p>
+  </div>
+  <noscript><p class="hero-sub">This page needs JavaScript to show your lot.</p></noscript>
 </section>
 
-<section class="lot-section">
-  <div class="section-label fade-in" style="animation-delay:0.1s">Lot Information</div>
-  <div class="lot-card fade-in" style="animation-delay:0.2s">
-    <div class="lot-card-header">
-      <span class="lot-code" id="disp-lot">—</span>
-      <span class="lot-status">Active</span>
-    </div>
-    <div class="lot-grid">
-      <div class="lot-field">
-        <div class="lot-field-label">Product</div>
-        <div class="lot-field-value highlight" id="disp-product">Single Origin Cacao</div>
-      </div>
-      <div class="lot-field">
-        <div class="lot-field-label">Origin</div>
-        <div class="lot-field-value" id="disp-origin">Lares, Puerto Rico</div>
-      </div>
-      <div class="lot-field">
-        <div class="lot-field-label">Pack Date</div>
-        <div class="lot-field-value" id="disp-pack">—</div>
-      </div>
-      <div class="lot-field">
-        <div class="lot-field-label">Best By</div>
-        <div class="lot-field-value" id="disp-expiry">—</div>
-      </div>
-      <div class="lot-field operator">
-        <div class="lot-field-label">Operator</div>
-        <div class="lot-field-value" id="disp-operator">AES</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="journey-section">
-  <div class="section-label fade-in" style="animation-delay:0.3s">Traceability Summary</div>
-  <div class="timeline fade-in" style="animation-delay:0.4s">
-    <div class="timeline-item complete">
-      <div class="timeline-dot"></div>
-      <div class="timeline-step">Step 01</div>
-      <div class="timeline-name">Ingredient sourcing</div>
-      <div class="timeline-detail" id="source-detail">Cacao · Finca La Patriota · Lares, Puerto Rico</div>
-    </div>
-    <div class="timeline-item complete">
-      <div class="timeline-dot"></div>
-      <div class="timeline-step">Step 02</div>
-      <div class="timeline-name">Packaging</div>
-      <div class="timeline-detail" id="pack-detail">AgroInnova · Caguas, Puerto Rico</div>
-    </div>
-    <div class="timeline-item current">
-      <div class="timeline-dot"></div>
-      <div class="timeline-step">Step 03</div>
-      <div class="timeline-name">Lot identification</div>
-      <div class="timeline-detail" id="lot-detail">Lot code shown above</div>
-    </div>
-  </div>
-</section>
-
-<section class="origin-section">
-  <div class="origin-inner">
-    <div class="section-label">Ingredient Origin</div>
-    <h2 class="origin-headline" id="origin-headline">Cacao from <em>Lares, Puerto Rico</em></h2>
-    <p class="origin-body" id="origin-body">The cacao in this lot was purchased from Finca La Patriota in Lares, Puerto Rico.</p>
-    <div class="origin-meta">
-      <div class="origin-meta-item">
-        <span class="origin-meta-label">Cacao</span>
-        <span class="origin-meta-value">Finca La Patriota · Lares</span>
-      </div>
-      <div class="origin-meta-item magma-only">
-        <span class="origin-meta-label">Ashwagandha</span>
-        <span class="origin-meta-value">Finca Aescorpus · San Germán</span>
-      </div>
-    </div>
-    <div class="map-container">
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3789.198276634276!2d-66.85254692547741!3d18.246729982794527!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8c02cf8b1cff0579%3A0xfa300b25fa1ea63c!2sFinca%20La%20Patriota!5e0!3m2!1ses!2spr!4v1779470823897!5m2!1ses!2spr" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      <div class="map-pin-label"><span>📍 Cacao origin · Finca La Patriota · Lares, Puerto Rico</span></div>
-    </div>
-  </div>
-</section>
+<main id="contenido" aria-live="polite"></main>
 
 <footer class="footer">
   <div class="footer-brand">AESCORPUS</div>
-  <div class="footer-sub">Adaptogens from the Tropics · Puerto Rico · <span id="footer-year">2026</span></div>
+  <div class="footer-sub">Adaptogens from the Tropics · Puerto Rico · <span id="footer-year"></span></div>
 </footer>
 
 <script>
+  // Los datos de cada lote vienen solo de Planifinca, por dos funciones públicas
+  // de lectura. Nada de la dirección se muestra, salvo el código consultado.
   const SUPABASE_URL = 'https://mqdlijtowujpjnrauqag.supabase.co/rest/v1';
   const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1xZGxpanRvd3VqcGpucmF1cWFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA5NjI4ODIsImV4cCI6MjA5NjUzODg4Mn0.pjqaZViiGDeyUnf6HeEUbcUMYv36ZLRG-mUUajqzhtA';
+  const ESPERA_MAXIMA_MS = 20000;
 
-  function setField(id, val) {
-    if (val) document.getElementById(id).textContent = val;
-  }
+  const TEXTOS = {
+    en: {
+      pageTitle: 'AESCORPUS | Trace Your Lot',
+      eyebrow: 'Product Traceability',
+      landing: 'Scan the code on your product to see its lot record.',
+      loading: 'Loading lot record…',
+      notFound: 'Lot not found',
+      failed: 'We could not load this lot',
+      failedHelp: 'Check your connection and try again.',
+      retry: 'Try again',
+      lotInfo: 'Lot Information',
+      timeline: 'Timeline',
+      ingredients: 'Ingredient Origin',
+      name: 'Name', product: 'Product', brand: 'Brand', netWeight: 'Net Weight',
+      packDate: 'Pack Date', bestBy: 'Best By', origin: 'Origin', packedIn: 'Packed In',
+      lot: 'Lot', farm: 'Farm', municipality: 'Municipality', sown: 'Sown', harvested: 'Harvested',
+      source: 'Source', purchased: 'Purchased', website: 'Website',
+      hitos: {
+        siembra: 'Sown', movimiento: 'Movement', aplicacion: 'Application', cosecha: 'Harvested',
+        recibo: 'Received', procesado: 'Processed', empaque: 'Packed', despacho: 'Shipped',
+      },
+      meses: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      fecha: (d, m, a) => `${m} ${d}, ${a}`,
+    },
+  };
 
-  function formatDate(d) {
-    if (!d) return null;
-    return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-  }
+  const params = new URLSearchParams(window.location.search);
+  const idioma = 'en';
+  const T = TEXTOS[idioma];
+  const contenido = document.getElementById('contenido');
 
-  function applyQRParams(raw) {
-    const parts = {};
-    decodeURIComponent(raw).split('|').forEach(p => {
-      const idx = p.indexOf(':');
-      if (idx > -1) parts[p.slice(0, idx)] = p.slice(idx + 1);
-    });
-    setField('disp-lot',      parts.LOT);
-    setField('disp-product',  parts.PROD);
-    setField('disp-origin',   parts.ORIG);
-    setField('disp-expiry',   parts.EXP);
-    setField('disp-operator', parts.OP);
-    setField('disp-pack',     parts.PACK);
-    setField('pack-detail',   ['AgroInnova · Caguas, Puerto Rico', parts.PACK].filter(Boolean).join(' · '));
-    setField('lot-detail',    parts.LOT ? `Lot ${parts.LOT}` : null);
+  // ── Código del lote ───────────────────────────────────────────────────────
 
-    const isMagma = (parts.PROD || '').trim().toLowerCase() === 'magma';
-    document.querySelectorAll('.magma-only').forEach(el => {
-      el.style.display = isMagma ? 'flex' : 'none';
-    });
-    if (isMagma) {
-      setField('disp-origin', 'Cacao: Lares · Ashwagandha: San Germán');
-      setField('source-detail', 'Cacao · Finca La Patriota · Lares, Puerto Rico | Ashwagandha · Finca Aescorpus · San Germán, Puerto Rico');
-      document.getElementById('origin-headline').innerHTML = 'Ingredients from <em>Lares and San Germán, Puerto Rico</em>';
-      setField('origin-body', 'The cacao in Magma was purchased from Finca La Patriota in Lares. Its ashwagandha was grown by Finca Aescorpus in San Germán.');
+  // Dos formatos impresos: ?lot=CODIGO&… y ?d=LOT:CODIGO|PROD:…|…
+  // Solo se usa el código: lo demás lo puede cambiar cualquiera en la dirección.
+  function leerCodigo() {
+    const lot = (params.get('lot') || '').trim();
+    if (lot) return lot;
+
+    let d = params.get('d') || '';
+    if (/LOT%3A/i.test(d)) {
+      try { d = decodeURIComponent(d); } catch (e) { /* se usa como vino */ }
     }
-    return parts.LOT;
+    const parte = d.split('|').find(p => p.trim().startsWith('LOT:'));
+    return parte ? parte.trim().slice(4).trim() : '';
   }
 
-  const HEADERS = { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` };
+  // ── Formato ───────────────────────────────────────────────────────────────
 
-  async function sbGet(path) {
-    const res = await fetch(`${SUPABASE_URL}${path}`, { headers: HEADERS });
+  // Lee año, mes y día del texto, sin Date, para que la zona horaria no cambie el día.
+  function fecha(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+    if (!m || !T.meses[m[2] - 1]) return iso || '';
+    return T.fecha(Number(m[3]), T.meses[m[2] - 1], m[1]);
+  }
+
+  function conPuertoRico(municipio) {
+    const v = (municipio || '').trim();
+    if (!v || /puerto rico/i.test(v) || /,\s*P\.?R\.?$/i.test(v)) return v;
+    return `${v}, Puerto Rico`;
+  }
+
+  function urlSegura(u) {
+    try {
+      const url = new URL(String(u || '').trim());
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // ── Piezas ────────────────────────────────────────────────────────────────
+
+  // Todo texto entra por textContent, nunca como HTML.
+  function crear(etiqueta, clase, texto) {
+    const el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+
+  function campo(etiqueta, valor, destacado) {
+    if (!valor) return null;
+    const el = crear('div', 'lot-field');
+    el.append(
+      crear('div', 'lot-field-label', etiqueta),
+      crear('div', destacado ? 'lot-field-value highlight' : 'lot-field-value', valor),
+    );
+    return el;
+  }
+
+  function dato(etiqueta, valor) {
+    if (!valor) return null;
+    const el = crear('div', 'origin-meta-item');
+    el.append(crear('span', 'origin-meta-label', etiqueta), crear('span', 'origin-meta-value', valor));
+    return el;
+  }
+
+  function mensaje(titulo, detalle, accion) {
+    const el = crear('section', 'lot-section message');
+    el.append(crear('h2', 'message-title', titulo));
+    if (detalle) el.append(crear('p', 'message-text', detalle));
+    if (accion) el.append(accion);
+    contenido.replaceChildren(el);
+  }
+
+  function seccionLote(codigo, ficha, meta) {
+    const marca = meta.branding || {};
+    const el = crear('section', 'lot-section');
+    el.append(crear('div', 'section-label fade-in', T.lotInfo));
+
+    const logo = urlSegura(marca.logo_url);
+    if (logo) {
+      const img = crear('img', 'lot-logo fade-in');
+      img.alt = marca.marca || '';
+      img.addEventListener('error', () => img.remove());
+      img.src = logo;
+      el.append(img);
+    }
+
+    const tarjeta = crear('div', 'lot-card fade-in');
+    const cabeza = crear('div', 'lot-card-header');
+    cabeza.append(crear('span', 'lot-code', codigo));
+    const campos = crear('div', 'lot-grid');
+    const f = ficha || {};
+    const peso = f.peso_neto_valor != null ? `${f.peso_neto_valor} ${f.peso_neto_unidad || ''}`.trim() : '';
+    const nombreMarca = [marca.marca || f.marca, marca.tagline || f.marca_tagline].filter(Boolean).join(' · ');
+    campos.append(...[
+      ficha ? campo(T.product, f.producto, true) : campo(T.name, meta.titulo, true),
+      campo(T.netWeight, peso),
+      campo(T.packDate, fecha(f.fecha_empaque)),
+      campo(T.bestBy, fecha(f.best_by)),
+      campo(T.origin, conPuertoRico(f.municipio_origen)),
+      campo(T.packedIn, conPuertoRico(f.municipio_empaque)),
+      campo(T.brand, nombreMarca),
+    ].filter(Boolean));
+    tarjeta.append(cabeza, campos);
+    el.append(tarjeta);
+    if (f.descripcion) el.append(crear('p', 'lot-description', f.descripcion));
+    return el;
+  }
+
+  function seccionHitos(hitos) {
+    const el = crear('section', 'journey-section');
+    const linea = crear('div', 'timeline fade-in');
+    hitos.forEach((h, i) => {
+      const item = crear('div', i === hitos.length - 1 ? 'timeline-item current' : 'timeline-item complete');
+      const nombre = (T.hitos[h.tipo] || h.tipo || '') + (h.omri ? ' · OMRI' : '');
+      const lugar = [h.finca, h.zona].filter(Boolean).join(' · ');
+      item.append(crear('div', 'timeline-dot'));
+      if (h.fecha) item.append(crear('div', 'timeline-step', fecha(h.fecha)));
+      item.append(crear('div', 'timeline-name', nombre));
+      if (h.detalle) item.append(crear('div', 'timeline-detail', h.detalle));
+      if (lugar) item.append(crear('div', 'timeline-detail', lugar));
+      linea.append(item);
+    });
+    el.append(crear('div', 'section-label fade-in', T.timeline), linea);
+    return el;
+  }
+
+  function seccionIngredientes(lotes) {
+    const el = crear('section', 'origin-section');
+    const dentro = crear('div', 'origin-inner');
+    dentro.append(crear('div', 'section-label', T.ingredients));
+    lotes.forEach(l => {
+      const lote = crear('div', 'origin-lot');
+      if (l.cultivo) lote.append(crear('h2', 'origin-headline', l.cultivo));
+      const datos = crear('div', 'origin-meta');
+      datos.append(...[
+        dato(T.farm, l.finca),
+        dato(T.municipality, l.municipio),
+        dato(T.sown, fecha(l.fecha_siembra)),
+        dato(T.harvested, fecha(l.fecha_cosecha)),
+        dato(T.lot, l.lot_code),
+        l.comprado ? dato(T.source, T.purchased) : null,
+      ].filter(Boolean));
+      lote.append(datos);
+      dentro.append(lote);
+    });
+    el.append(dentro);
+    return el;
+  }
+
+  function seccionEnlaces(marca) {
+    const enlaces = [
+      { label: T.website, url: marca.sitio_web },
+      ...(Array.isArray(marca.enlaces) ? marca.enlaces : []),
+    ].map(e => ({ label: e && e.label, url: urlSegura(e && e.url) })).filter(e => e.url);
+    if (!enlaces.length) return null;
+    const el = crear('nav', 'links');
+    enlaces.forEach(e => {
+      const a = crear('a', '', e.label || e.url);
+      a.href = e.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      el.append(a);
+    });
+    return el;
+  }
+
+  // ── Datos y estados ───────────────────────────────────────────────────────
+
+  async function llamar(funcion, codigo, signal) {
+    const res = await fetch(`${SUPABASE_URL}/rpc/${funcion}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON,
+        Authorization: `Bearer ${SUPABASE_ANON}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_codigo: codigo }),
+      signal,
+    });
+    if (!res.ok) throw new Error(`${funcion}: ${res.status}`);
     return res.json();
   }
 
-  async function fetchAndPopulate(lotCode, hasDates = false) {
+  async function cargar(codigo) {
+    mensaje(T.loading);
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), ESPERA_MAXIMA_MS);
     try {
-      const lots = await sbGet(`/lotes_siembra?lot_code=eq.${encodeURIComponent(lotCode)}&limit=1`);
-      if (!Array.isArray(lots) || lots.length === 0) return;
-
-      const lot = lots[0];
-
-      const [cultivos, fincas] = await Promise.all([
-        lot.cultivo_id ? sbGet(`/cultivos?id=eq.${lot.cultivo_id}&select=nombre&limit=1`) : [],
-        lot.finca_id   ? sbGet(`/fincas?id=eq.${lot.finca_id}&select=nombre&limit=1`)    : [],
+      // Si falla una de las dos, no se muestra una ficha a medias.
+      const [ficha, record] = await Promise.all([
+        llamar('trazabilidad_publica', codigo, corte.signal),
+        llamar('record_publico', codigo, corte.signal),
       ]);
-
-      const cultivoNombre = cultivos[0]?.nombre || '';
-      const fincaNombre   = fincas[0]?.nombre   || '';
-
-      setField('disp-lot',      lot.lot_code);
-      setField('disp-product',  cultivoNombre);
-      setField('disp-origin',   fincaNombre);
-      setField('disp-operator', 'AES');
-
-      // Only set dates from DB if QR didn't already provide them from the printed label
-      if (!hasDates) {
-        const packed = ['cosecha', 'empacado'].includes(lot.estado);
-        setField('disp-pack',   packed ? formatDate(lot.fecha_campo) : 'Pending');
-        setField('disp-expiry', packed ? '— see label' : 'Pending');
+      const hitos = record && Array.isArray(record.hitos) ? record.hitos : [];
+      if (!hitos.length) {
+        mensaje(T.notFound, codigo);
+        return;
       }
-
-      // Lot status badge
-      const statusLabels = { bandeja: 'Seedling', tiesto: 'Potted', campo: 'In Field', cosecha: 'Harvested', anulado: 'Voided' };
-      const statusEl = document.querySelector('.lot-status');
-      if (statusEl) statusEl.textContent = statusLabels[lot.estado] || lot.estado;
-
-      // Dynamic timeline based on estado
-      // Steps: 0=Farm Harvest, 1=Receiving, 2=Processing, 3=Packaged, 4=Delivered
-      const stageMap = { bandeja: 0, tiesto: 1, campo: 2, cosecha: 3, empacado: 4 };
-      const currentStage = stageMap[lot.estado] ?? 0;
-      document.querySelectorAll('.timeline-item').forEach((el, i) => {
-        el.classList.remove('complete', 'current');
-        if (i < currentStage) el.classList.add('complete');
-        else if (i === currentStage) el.classList.add('current');
-      });
-
-      if (fincaNombre) {
-        const metaVals = document.querySelectorAll('.origin-meta-value');
-        if (metaVals[0]) metaVals[0].textContent = fincaNombre;
-        const pinLabel = document.querySelector('.map-pin-label span');
-        if (pinLabel) pinLabel.textContent = `📍 ${fincaNombre}`;
-      }
+      const meta = record.meta || {};
+      const lotes = ficha && Array.isArray(ficha.lotes) ? ficha.lotes : [];
+      contenido.replaceChildren(...[
+        seccionLote(codigo, ficha, meta),
+        seccionHitos(hitos),
+        lotes.length ? seccionIngredientes(lotes) : null,
+        seccionEnlaces(meta.branding || {}),
+      ].filter(Boolean));
     } catch (err) {
-      console.error('Planifincador fetch error:', err);
+      console.error('No se pudo cargar el lote:', err);
+      const boton = crear('button', 'retry', T.retry);
+      boton.type = 'button';
+      boton.addEventListener('click', () => cargar(codigo));
+      mensaje(T.failed, T.failedHelp, boton);
+    } finally {
+      clearTimeout(reloj);
     }
   }
 
-  async function init() {
-    const params   = new URLSearchParams(window.location.search);
-    const qrRaw    = params.get('d');
-    const lotParam = params.get('lot');
-    const packParam = params.get('pack');
-    const expParam  = params.get('exp');
-    const opParam   = params.get('op');
+  function iniciar() {
+    document.title = T.pageTitle;
+    document.getElementById('hero-eyebrow').textContent = T.eyebrow;
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-    let lotCode = null;
-
-    // Legacy QR format (?d=LOT:...|PROD:...)
-    if (qrRaw) lotCode = applyQRParams(qrRaw);
-
-    // New format: ?lot=FB-CAC-001&pack=2026-06-18&exp=2027-06-18&op=AES
-    if (lotParam) {
-      lotCode = lotParam;
-      // Apply label dates from QR — these match what was printed
-      if (packParam) setField('disp-pack',   formatDate(packParam));
-      if (expParam)  setField('disp-expiry', formatDate(expParam));
-      if (opParam)   setField('disp-operator', opParam);
+    const codigo = leerCodigo();
+    if (codigo) {
+      cargar(codigo);
+    } else {
+      document.getElementById('landing-text').textContent = T.landing;
+      document.getElementById('landing').hidden = false;
     }
-
-    // Fetch live estado/product/finca from Supabase
-    if (lotCode) await fetchAndPopulate(lotCode, !!(packParam || expParam));
   }
 
-  document.getElementById('footer-year').textContent = new Date().getFullYear();
-  init();
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.style.opacity = '1';
-        e.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.fade-in').forEach(el => {
-    el.style.transition = 'opacity 0.55s ease, transform 0.55s ease';
-    el.style.transform = 'translateY(14px)';
-    observer.observe(el);
-  });
+  iniciar();
 </script>
 </body>
 </html>
