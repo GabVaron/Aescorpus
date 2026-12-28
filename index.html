@@ -456,7 +456,7 @@
       name: 'Name', product: 'Product', brand: 'Brand', netWeight: 'Net Weight',
       packDate: 'Pack Date', bestBy: 'Best By', origin: 'Origin', packedIn: 'Packed In',
       lot: 'Lot', farm: 'Farm', municipality: 'Municipality', sown: 'Sown', harvested: 'Harvested',
-      source: 'Source', purchased: 'Purchased', website: 'Website',
+      source: 'Source', purchased: 'Purchased', externalSupplier: 'External supplier', website: 'Website',
       hitos: {
         siembra: 'Sown', movimiento: 'Movement', aplicacion: 'Application', cosecha: 'Harvested',
         recibo: 'Received', procesado: 'Processed', empaque: 'Packed', despacho: 'Shipped',
@@ -479,7 +479,7 @@
       name: 'Nombre', product: 'Producto', brand: 'Marca', netWeight: 'Peso neto',
       packDate: 'Fecha de empaque', bestBy: 'Consumir preferentemente antes de', origin: 'Origen', packedIn: 'Empacado en',
       lot: 'Lote', farm: 'Finca', municipality: 'Municipio', sown: 'Sembrado', harvested: 'Cosechado',
-      source: 'Procedencia', purchased: 'Comprado', website: 'Sitio web',
+      source: 'Procedencia', purchased: 'Comprado', externalSupplier: 'Proveedor externo', website: 'Sitio web',
       hitos: {
         siembra: 'Sembrado', movimiento: 'Movimiento', aplicacion: 'Aplicación', cosecha: 'Cosechado',
         recibo: 'Recibido', procesado: 'Procesado', empaque: 'Empaque', despacho: 'Despacho',
@@ -656,7 +656,8 @@
       if (l.cultivo) lote.append(crear('h2', 'origin-headline', l.cultivo));
       const datos = crear('div', 'origin-meta');
       datos.append(...[
-        dato(T.farm, l.finca),
+        // Planifinca pone este texto fijo cuando el proveedor no es una finca del sistema.
+        dato(T.farm, l.finca === 'Proveedor externo' ? T.externalSupplier : l.finca),
         dato(T.municipality, l.municipio),
         dato(T.sown, fecha(l.fecha_siembra)),
         dato(T.harvested, fecha(l.fecha_cosecha)),
